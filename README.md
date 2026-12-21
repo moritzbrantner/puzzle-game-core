@@ -18,8 +18,10 @@ The repository grows vertically: each game keeps its rules in a headless package
 
 ## Shared foundations
 
-- `packages/game-core`: the intentionally minimal generic game contract shared by the domain packages
+- `packages/game-core`: the generic game contract and dense array validation shared by the domain packages
 - `packages/game-session`: bounded undo history, accepted-move counting, start, and restart semantics shared after multiple playable games demonstrated the same need
+
+Use `everyEntry(items, accepts)` from `game-core` when every position must be present. JavaScript’s `every` and `some` skip missing entries. Each game supplies its own predicate for valid values, including explicit blanks such as Sudoku’s `null`. Check the expected array length separately.
 
 ## Architecture
 

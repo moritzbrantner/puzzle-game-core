@@ -1,4 +1,4 @@
-import type { GameDefinition, GameStatus } from "@puzzle-game-core/game-core";
+import { everyEntry, type GameDefinition, type GameStatus } from "@puzzle-game-core/game-core";
 
 export type PegSolitairePuzzle = Readonly<{
   id: string;
@@ -46,7 +46,7 @@ export function createPegSolitairePuzzle(
     puzzle.holes.length < 3 ||
     !hasUniqueValues(puzzle.holes) ||
     !hasUniqueValues(puzzle.initialPegs) ||
-    !puzzle.holes.every((index) => isInsidePuzzle(puzzle, index))
+    !everyEntry(puzzle.holes, (index) => isInsidePuzzle(puzzle, index))
   ) {
     throw new Error("Peg Solitaire holes must be unique valid board indices.");
   }
@@ -55,7 +55,7 @@ export function createPegSolitairePuzzle(
   if (
     !holes.has(puzzle.goalIndex) ||
     puzzle.initialPegs.length < 2 ||
-    puzzle.initialPegs.some((index) => !holes.has(index))
+    !everyEntry(puzzle.initialPegs, (index) => holes.has(index))
   ) {
     throw new Error("Peg Solitaire pegs and goal must occupy playable holes.");
   }
@@ -93,7 +93,7 @@ export function isValidPegSolitaireState(
   }
 
   const holes = new Set(puzzle.holes);
-  return state.pegs.every((index) => holes.has(index));
+  return everyEntry(state.pegs, (index) => holes.has(index));
 }
 
 function jumpedIndex(

@@ -44,6 +44,7 @@ export function isValidHanoiState(puzzle: HanoiPuzzle, state: HanoiState): boole
   let diskTotal = 0;
 
   for (const peg of state.pegs) {
+    if (!Array.isArray(peg)) return false;
     diskTotal += peg.length;
 
     for (let index = 0; index < peg.length; index += 1) {

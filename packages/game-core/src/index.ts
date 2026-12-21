@@ -17,3 +17,12 @@ export type GameDefinition<Puzzle, State, Move> = Readonly<{
   applyMove: (puzzle: Puzzle, state: State, move: Move) => State;
   getStatus: (puzzle: Puzzle, state: State) => GameStatus;
 }>;
+
+/** Unlike Array.every, reject missing positions before checking domain values. */
+export function everyEntry<T>(items: readonly T[], accepts: (item: T) => boolean): boolean {
+  if (!Array.isArray(items)) return false;
+  for (let index = 0; index < items.length; index += 1) {
+    if (!Object.hasOwn(items, index) || !accepts(items[index])) return false;
+  }
+  return true;
+}

@@ -1,4 +1,4 @@
-import type { GameDefinition, GameStatus } from "@puzzle-game-core/game-core";
+import { everyEntry, type GameDefinition, type GameStatus } from "@puzzle-game-core/game-core";
 
 export type SudokuDigit = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 export type SudokuCell = SudokuDigit | null;
@@ -27,15 +27,17 @@ export function isSudokuDigit(value: unknown): value is SudokuDigit {
   return Number.isInteger(value) && Number(value) >= 1 && Number(value) <= 9;
 }
 
+function isSudokuCell(value: unknown): value is SudokuCell {
+  return value === null || isSudokuDigit(value);
+}
+
 function assertGridShape(cells: readonly unknown[]): void {
   if (cells.length !== CELL_COUNT) {
     throw new Error(`Sudoku grids must contain ${CELL_COUNT} cells.`);
   }
 
-  for (const cell of cells) {
-    if (cell !== null && !isSudokuDigit(cell)) {
-      throw new Error("Sudoku cells must be null or digits from 1 through 9.");
-    }
+  if (!everyEntry(cells, isSudokuCell)) {
+    throw new Error("Sudoku cells must be null or digits from 1 through 9.");
   }
 }
 
@@ -102,7 +104,7 @@ export function isValidSudokuGrid(cells: SudokuGrid): boolean {
     return false;
   }
 
-  if (cells.some((cell) => cell !== null && !isSudokuDigit(cell))) {
+  if (!everyEntry(cells, isSudokuCell)) {
     return false;
   }
 
@@ -205,7 +207,7 @@ export function restoreSudokuState(
     return null;
   }
 
-  if (persistedCells.some((cell) => cell !== null && !isSudokuDigit(cell))) {
+  if (!everyEntry(persistedCells, isSudokuCell)) {
     return null;
   }
 
