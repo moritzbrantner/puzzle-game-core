@@ -1,4 +1,4 @@
-import type { GameDefinition, GameStatus } from "@puzzle-game-core/game-core";
+import { everyEntry, type GameDefinition, type GameStatus } from "@puzzle-game-core/game-core";
 
 export const MASTERMIND_PEGS = [
   "red",
@@ -45,7 +45,7 @@ function isMastermindPeg(value: unknown): value is MastermindPeg {
 function hasValidPalette(palette: readonly MastermindPeg[]): boolean {
   return (
     palette.length >= 2 &&
-    palette.every(isMastermindPeg) &&
+    everyEntry(palette, isMastermindPeg) &&
     new Set(palette).size === palette.length
   );
 }
@@ -53,7 +53,7 @@ function hasValidPalette(palette: readonly MastermindPeg[]): boolean {
 function hasValidCode(puzzle: MastermindPuzzle, code: readonly unknown[]): code is readonly MastermindPeg[] {
   return (
     code.length === puzzle.slots &&
-    code.every((peg) => isMastermindPeg(peg) && puzzle.palette.includes(peg))
+    everyEntry(code, (peg) => isMastermindPeg(peg) && puzzle.palette.includes(peg))
   );
 }
 
@@ -70,7 +70,7 @@ export function createMastermindPuzzle(
     throw new Error("Mastermind palette must contain at least two unique supported pegs.");
   }
 
-  if (secret.length < 2 || secret.some((peg) => !palette.includes(peg))) {
+  if (secret.length < 2 || !everyEntry(secret, (peg) => palette.includes(peg))) {
     throw new Error("Mastermind secret must contain at least two pegs from the puzzle palette.");
   }
 

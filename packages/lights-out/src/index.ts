@@ -1,4 +1,4 @@
-import type { GameDefinition, GameStatus } from "@puzzle-game-core/game-core";
+import { everyEntry, type GameDefinition, type GameStatus } from "@puzzle-game-core/game-core";
 
 export type LightsOutPuzzle = Readonly<{
   id: string;
@@ -48,6 +48,10 @@ function toggleCells(cells: readonly boolean[], indices: readonly number[]): boo
   return next;
 }
 
+function validCells(width: number, height: number, cells: readonly boolean[]): boolean {
+  return cells.length === width * height && everyEntry(cells, (cell) => typeof cell === "boolean");
+}
+
 export function createLightsOutPuzzle(
   id: string,
   width: number,
@@ -55,7 +59,7 @@ export function createLightsOutPuzzle(
   initialCells: readonly boolean[],
 ): LightsOutPuzzle {
   assertDimensions(width, height);
-  if (initialCells.length !== width * height || initialCells.some((cell) => typeof cell !== "boolean")) {
+  if (!validCells(width, height, initialCells)) {
     throw new Error("Lights Out cells must be booleans matching the puzzle dimensions.");
   }
 
@@ -76,7 +80,7 @@ export function applyLightsOutMove(
   state: LightsOutState,
   move: LightsOutMove,
 ): LightsOutState {
-  if (move.type !== "toggle" || state.cells.length !== puzzle.width * puzzle.height) {
+  if (move.type !== "toggle" || !validCells(puzzle.width, puzzle.height, state.cells)) {
     return state;
   }
 
@@ -89,10 +93,7 @@ export function applyLightsOutMove(
 }
 
 export function getLightsOutStatus(puzzle: LightsOutPuzzle, state: LightsOutState): GameStatus {
-  if (
-    state.cells.length !== puzzle.width * puzzle.height ||
-    state.cells.some((cell) => typeof cell !== "boolean")
-  ) {
+  if (!validCells(puzzle.width, puzzle.height, state.cells)) {
     return "invalid";
   }
 

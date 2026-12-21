@@ -1,4 +1,4 @@
-import type { GameDefinition, GameStatus } from "@puzzle-game-core/game-core";
+import { everyEntry, type GameDefinition, type GameStatus } from "@puzzle-game-core/game-core";
 
 export type SokobanDirection = "up" | "down" | "left" | "right";
 
@@ -55,9 +55,9 @@ export function createSokobanPuzzle(puzzle: SokobanPuzzle): SokobanPuzzle {
     !hasUniqueValues(puzzle.walls) ||
     !hasUniqueValues(puzzle.goals) ||
     !hasUniqueValues(puzzle.initialCrates) ||
-    !puzzle.walls.every((index) => isInsidePuzzle(puzzle, index)) ||
-    !puzzle.goals.every((index) => isInsidePuzzle(puzzle, index)) ||
-    !puzzle.initialCrates.every((index) => isInsidePuzzle(puzzle, index)) ||
+    !everyEntry(puzzle.walls, (index) => isInsidePuzzle(puzzle, index)) ||
+    !everyEntry(puzzle.goals, (index) => isInsidePuzzle(puzzle, index)) ||
+    !everyEntry(puzzle.initialCrates, (index) => isInsidePuzzle(puzzle, index)) ||
     !isInsidePuzzle(puzzle, puzzle.initialPlayer)
   ) {
     throw new Error("Sokoban positions must be unique valid board indices.");
@@ -111,7 +111,7 @@ export function isValidSokobanState(puzzle: SokobanPuzzle, state: SokobanState):
   return (
     !walls.has(state.player) &&
     !crates.has(state.player) &&
-    state.crates.every((index) => isInsidePuzzle(puzzle, index) && !walls.has(index))
+    everyEntry(state.crates, (index) => isInsidePuzzle(puzzle, index) && !walls.has(index))
   );
 }
 

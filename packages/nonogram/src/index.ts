@@ -1,4 +1,4 @@
-import type { GameDefinition, GameStatus } from "@puzzle-game-core/game-core";
+import { everyEntry, type GameDefinition, type GameStatus } from "@puzzle-game-core/game-core";
 
 export type NonogramCell = "unknown" | "filled" | "crossed";
 
@@ -84,7 +84,7 @@ export function createNonogramPuzzle(
     throw new Error("Nonogram dimensions must be positive integers.");
   }
 
-  if (solution.length !== width * height || solution.some((cell) => typeof cell !== "boolean")) {
+  if (solution.length !== width * height || !everyEntry(solution, (cell) => typeof cell === "boolean")) {
     throw new Error("Nonogram solution cells must be booleans matching the puzzle dimensions.");
   }
 
@@ -109,7 +109,7 @@ export function createInitialNonogramState(puzzle: NonogramPuzzle): NonogramStat
 export function isValidNonogramState(puzzle: NonogramPuzzle, state: NonogramState): boolean {
   return (
     state.cells.length === puzzle.width * puzzle.height &&
-    state.cells.every((cell) => CELL_VALUES.has(cell))
+    everyEntry(state.cells, (cell) => CELL_VALUES.has(cell))
   );
 }
 
