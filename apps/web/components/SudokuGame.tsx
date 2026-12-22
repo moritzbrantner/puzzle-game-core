@@ -1,10 +1,10 @@
 "use client";
 
 import { useGameSession } from "../hooks/useGameSession";
+import { loadSudokuState, saveSudokuState } from "../lib/sudokuStorage";
 import {
   getConflictingCells,
   isGivenCell,
-  restoreSudokuState,
   sudokuGame,
   type SudokuCell,
   type SudokuDigit,
@@ -37,20 +37,11 @@ export function SudokuGame({ puzzle }: Readonly<{ puzzle: SudokuPuzzle }>) {
   const conflicts = useMemo(() => getConflictingCells(state), [state]);
 
   useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(storageKey);
-      if (raw) {
-        const parsed = JSON.parse(raw) as { cells?: unknown };
-        const restored = restoreSudokuState(puzzle, parsed.cells);
-        if (restored) {
-          adoptValidatedState(restored);
-        }
-      }
-    } catch {
-      window.localStorage.removeItem(storageKey);
-    } finally {
-      setPersistenceReady(true);
+    const restored = loadSudokuState(storageKey, puzzle);
+    if (restored) {
+      adoptValidatedState(restored);
     }
+    setPersistenceReady(true);
   }, [adoptValidatedState, puzzle, storageKey]);
 
   useEffect(() => {
@@ -58,7 +49,7 @@ export function SudokuGame({ puzzle }: Readonly<{ puzzle: SudokuPuzzle }>) {
       return;
     }
 
-    window.localStorage.setItem(storageKey, JSON.stringify({ cells: state.cells }));
+    saveSudokuState(storageKey, state);
   }, [persistenceReady, state, storageKey]);
 
   function commit(value: SudokuCell) {
