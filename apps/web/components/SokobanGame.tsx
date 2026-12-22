@@ -160,7 +160,7 @@ export function SokobanGame({ puzzle }: Readonly<{ puzzle: SokobanPuzzle }>) {
               ? "Warehouse solved"
               : status === "invalid"
                 ? "Invalid position"
-                : "Push both crates onto goals"}
+                : "Push every crate onto a goal"}
           </p>
         </div>
 
