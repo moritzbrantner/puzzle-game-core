@@ -140,11 +140,23 @@ export function getNonogramStatus(puzzle: NonogramPuzzle, state: NonogramState):
     return "invalid";
   }
 
-  const solved = puzzle.solution.every((solutionCell, index) =>
-    solutionCell ? state.cells[index] === "filled" : state.cells[index] !== "filled",
-  );
+  // The player only sees the clues, and clues can admit more than one picture.
+  const filled = state.cells.map((cell) => cell === "filled");
+  const solved =
+    cluesMatch(puzzle.rowClues, deriveRowClues(puzzle.width, puzzle.height, filled)) &&
+    cluesMatch(puzzle.columnClues, deriveColumnClues(puzzle.width, puzzle.height, filled));
 
   return solved ? "solved" : "playing";
+}
+
+function cluesMatch(
+  expected: readonly (readonly number[])[],
+  actual: readonly (readonly number[])[],
+): boolean {
+  return expected.every(
+    (clue, line) =>
+      clue.length === actual[line].length && clue.every((run, index) => run === actual[line][index]),
+  );
 }
 
 export const nonogramGame: GameDefinition<NonogramPuzzle, NonogramState, NonogramMove> = {

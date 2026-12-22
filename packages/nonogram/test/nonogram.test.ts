@@ -97,6 +97,15 @@ describe("Nonogram rules", () => {
     expect(getNonogramStatus(beginnerNonogram, unsolved)).toBe("playing");
   });
 
+  test("any grid that satisfies every clue solves a puzzle with several solutions", () => {
+    const puzzle = createNonogramPuzzle("diagonal", 2, 2, [true, false, false, true]);
+
+    expect(getNonogramStatus(puzzle, { cells: ["filled", "unknown", "crossed", "filled"] })).toBe("solved");
+    expect(getNonogramStatus(puzzle, { cells: ["unknown", "filled", "filled", "crossed"] })).toBe("solved");
+    expect(getNonogramStatus(puzzle, { cells: ["filled", "unknown", "filled", "unknown"] })).toBe("playing");
+    expect(getNonogramStatus(puzzle, { cells: ["filled", "filled", "unknown", "unknown"] })).toBe("playing");
+  });
+
   test("malformed external state fails closed", () => {
     const wrongLength: NonogramState = { cells: ["unknown"] };
     const wrongValue = { cells: Array(25).fill("unknown") } as unknown as NonogramState;
